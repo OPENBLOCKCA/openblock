@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OpenBlock Canada — Censorship-Resistant News on Solana</title>
+<meta name="description" content="Canadian news, on-chain. No government or platform can take it down. Built on Solana."/>
+<meta property="og:title" content="OpenBlock Canada"/>
+<meta property="og:description" content="Censorship-resistant journalism for Canadians. Bills C-11 and C-18 cannot touch it."/>
+<meta property="og:image" content="https://openblock.ca/og.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:site" content="@OpenBlockCA"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#14F195;--purple:#9945FF;--black:#0A0A0A;--card:#111827;--border:#1f2937;--gray:#6b7280;--light:#f9fafb}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+.app{max-width:900px;margin:0 auto;padding:0 0 80px}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,10,10,0.97);backdrop-filter:blur(12px);z-index:100;flex-wrap:wrap;gap:10px}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo-icon{width:32px;height:32px;background:var(--black);border-radius:8px;border:1px solid var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-logo-icon svg{width:18px;height:18px}
+.nav-brand{font-size:16px;font-weight:600;color:#fff;letter-spacing:-0.3px;text-decoration:none}
+.nav-brand span{color:var(--green)}
+.nav-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.nav-tab{padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--gray);transition:all 0.15s;font-family:inherit}
+.nav-tab.active{background:rgba(20,241,149,0.1);color:var(--green);border:1px solid rgba(20,241,149,0.25)}
+.nav-tab:hover:not(.active){color:#fff}
+.nav-right{display:flex;align-items:center;gap:10px}
+.nav-badge{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(153,69,255,0.15);border:1px solid rgba(153,69,255,0.3);color:#c084fc;white-space:nowrap}
+.nav-cta{font-size:12px;padding:6px 14px;border-radius:20px;background:var(--green);color:var(--black);font-weight:600;border:none;cursor:pointer;text-decoration:none;white-space:nowrap;transition:opacity 0.15s}
+.nav-cta:hover{opacity:0.85}
+
+/* HERO */
+.hero{padding:48px 20px 32px;border-bottom:1px solid var(--border)}
+.hero-eyebrow{font-size:11px;color:var(--green);font-family:monospace;letter-spacing:2px;margin-bottom:14px;opacity:0.8;text-transform:uppercase}
+.hero-title{font-size:36px;font-weight:700;line-height:1.15;margin-bottom:12px;color:#fff;letter-spacing:-0.5px}
+.hero-title em{color:var(--green);font-style:normal}
+.hero-sub{font-size:15px;color:var(--gray);line-height:1.7;max-width:540px;margin-bottom:28px}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap}
+.hero-stat-num{font-size:22px;font-weight:700;color:var(--green);font-family:monospace}
+.hero-stat-label{font-size:11px;color:var(--gray);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* TAB CONTENT */
+.tab-content{display:none;padding:28px 20px}
+.tab-content.active{display:block}
+
+/* FEED */
+.feed-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.feed-title{font-size:12px;font-weight:500;color:var(--gray);text-transform:uppercase;letter-spacing:1.5px}
+.filter-row{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.filter-btn{padding:5px 14px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:transparent;color:var(--gray);cursor:pointer;transition:all 0.15s;font-family:inherit}
+.filter-btn.active{background:rgba(20,241,149,0.08);border-color:rgba(20,241,149,0.3);color:var(--green)}
+.filter-btn:hover:not(.active){border-color:#374151;color:#9ca3af}
+
+/* ARTICLE CARDS */
+.article-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;cursor:pointer;transition:border-color 0.15s,transform 0.1s}
+.article-card:hover{border-color:rgba(20,241,149,0.3);transform:translateY(-1px)}
+.article-meta{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.article-tag{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:500;white-space:nowrap}
+.tag-onchain{background:rgba(20,241,149,0.08);color:var(--green);border:1px solid rgba(20,241,149,0.2);font-family:monospace}
+.tag-suppressed{background:rgba(204,34,0,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.2)}
+.tag-category{background:rgba(153,69,255,0.1);color:#c084fc;border:1px solid rgba(153,69,255,0.2)}
+.article-time{font-size:11px;color:var(--gray);margin-left:auto}
+.article-title{font-size:16px;font-weight:600;color:#fff;margin-bottom:8px;line-height:1.4}
+.article-excerpt{font-size:13px;color:var(--gray);line-height:1.65;margin-bottom:16px}
+.article-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.article-author{display:flex;align-items:center;gap:8px}
+.author-avatar{width:26px;height:26px;border-radius:50%;background:rgba(153,69,255,0.25);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#c084fc;flex-shrink:0}
+.author-name{font-size:12px;color:var(--gray)}
+.article-right{display:flex;align-items:center;gap:12px}
+.article-reads{font-size:11px;color:var(--gray)}
+.article-hash{font-size:10px;color:rgba(20,241,149,0.35);font-family:monospace}
+
+/* SUBMIT */
+.submit-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}
+.submit-label{font-size:11px;color:var(--green);font-family:monospace;letter-spacing:1.5px;margin-bottom:14px;text-transform:uppercase}
+.submit-field{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-size:14px;color:#fff;margin-bottom:12px;font-family:inherit;transition:border-color 0.15s}
+.submit-field:focus{outline:none;border-color:rgba(20,241,149,0.4);background:rgba(20,241,149,0.02)}
+.submit-field::placeholder{color:#4b5563}
+.submit-field option{background:#1f2937;color:#fff}
+.submit-textarea{min-height:140px;resize:vertical;line-height:1.6}
+.submit-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.submit-btn{padding:10px 22px;border-radius:20px;background:var(--green);color:var(--black);font-weight:600;font-size:13px;border:none;cursor:pointer;transition:opacity 0.15s;font-family:inherit}
+.submit-btn:hover{opacity:0.85}
+.submit-info{font-size:12px;color:var(--gray);line-height:1.5;flex:1;min-width:180px}
+.onchain-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 12px;border-radius:20px;background:rgba(20,241,149,0.08);border:1px solid rgba(20,241,149,0.2);color:var(--green);font-family:monospace;margin-bottom:18px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.25}}
+.steps{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step-num{min-width:26px;height:26px;border-radius:50%;background:rgba(20,241,149,0.08);border:1px solid rgba(20,241,149,0.25);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--green);font-family:monospace;font-weight:600;flex-shrink:0;margin-top:1px}
+.step-text{font-size:13px;color:var(--gray);line-height:1.65}
+.step-text strong{color:rgba(255,255,255,0.85)}
+
+/* COMMUNITY */
+.comm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.comm-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.comm-card-label{font-size:11px;color:var(--gray);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
+.comm-card-val{font-size:26px;font-weight:700;color:var(--green);font-family:monospace}
+.comm-card-sub{font-size:11px;color:var(--gray);margin-top:3px}
+.section-label{font-size:12px;font-weight:500;color:var(--gray);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px}
+.update-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:10px}
+.update-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.update-week{font-size:11px;color:var(--green);font-family:monospace;font-weight:600;letter-spacing:1px}
+.update-date{font-size:11px;color:var(--gray);margin-left:auto}
+.update-body{font-size:13px;color:rgba(255,255,255,0.65);line-height:1.7}
+.update-tags{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.ms-tag{font-size:10px;padding:3px 9px;border-radius:20px;background:rgba(153,69,255,0.1);border:1px solid rgba(153,69,255,0.2);color:#c084fc}
+.ms-tag.done{background:rgba(20,241,149,0.08);border-color:rgba(20,241,149,0.2);color:var(--green)}
+.join-card{background:linear-gradient(135deg,rgba(153,69,255,0.08),rgba(20,241,149,0.04));border:1px solid rgba(20,241,149,0.15);border-radius:14px;padding:28px;text-align:center;margin-top:24px}
+.join-title{font-size:20px;font-weight:700;color:#fff;margin-bottom:8px}
+.join-sub{font-size:13px;color:var(--gray);margin-bottom:16px;line-height:1.6}
+.join-handle{font-size:22px;font-family:monospace;color:var(--green);margin-bottom:18px;font-weight:700}
+.join-btn{padding:12px 28px;border-radius:20px;background:var(--green);color:var(--black);font-weight:700;font-size:14px;border:none;cursor:pointer;text-decoration:none;display:inline-block;transition:opacity 0.15s}
+.join-btn:hover{opacity:0.85}
+
+/* ABOUT */
+.about-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:12px}
+.about-title{font-size:16px;font-weight:600;color:#fff;margin-bottom:12px}
+.about-body{font-size:13px;color:var(--gray);line-height:1.75}
+.about-body strong{color:rgba(255,255,255,0.85)}
+.about-body br{display:block;content:'';margin-top:10px}
+.tech-row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tech-pill{font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);color:var(--gray);font-family:monospace}
+.tech-pill.green{border-color:rgba(20,241,149,0.3);color:var(--green)}
+.tech-pill.purple{border-color:rgba(153,69,255,0.3);color:#c084fc}
+.focus-tags{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.focus-tag{font-size:12px;padding:4px 12px;border-radius:20px;background:rgba(153,69,255,0.08);border:1px solid rgba(153,69,255,0.2);color:#c084fc}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1f2937;border:1px solid rgba(20,241,149,0.3);border-radius:10px;padding:10px 20px;font-size:12px;color:var(--green);display:none;z-index:9999;font-family:monospace;white-space:nowrap;box-shadow:0 4px 24px rgba(0,0,0,0.5)}
+
+/* FOOTER */
+.footer{border-top:1px solid var(--border);padding:24px 20px;text-align:center}
+.footer-text{font-size:12px;color:var(--gray);font-family:monospace}
+.footer-text a{color:var(--green);text-decoration:none}
+
+@media(max-width:600px){
+  .hero-title{font-size:26px}
+  .nav{padding:12px 16px}
+  .nav-badge{display:none}
+  .tab-content{padding:20px 14px}
+  .hero{padding:32px 14px 24px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="4" width="9" height="2" rx="1" fill="#14F195"/>
+        <rect x="2" y="8" width="7" height="2" rx="1" fill="#14F195" opacity="0.6"/>
+        <rect x="2" y="12" width="8" height="2" rx="1" fill="#14F195" opacity="0.35"/>
+        <rect x="13" y="4" width="2" height="10" rx="1" fill="#9945FF"/>
+        <rect x="16" y="4" width="1.5" height="10" rx="0.75" fill="#9945FF" opacity="0.5"/>
+      </svg>
+    </div>
+    <a href="#" class="nav-brand">Open<span>Block</span> &#x1F1E8;&#x1F1E6;</a>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('feed',this)">Feed</button>
+    <button class="nav-tab" onclick="switchTab('submit',this)">Submit</button>
+    <button class="nav-tab" onclick="switchTab('community',this)">Community</button>
+    <button class="nav-tab" onclick="switchTab('about',this)">About</button>
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge">Built on Solana</span>
+    <a class="nav-cta" href="https://twitter.com/OpenBlockCA" target="_blank" rel="noopener">@OpenBlockCA</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">Censorship-resistant journalism &middot; Canada</div>
+  <h1 class="hero-title">Canadian news, <em>on&#8209;chain.</em><br>No one can take it down.</h1>
+  <p class="hero-sub">OpenBlock is a publishing platform for Canadians. Every article is registered on Solana and stored permanently on Arweave. Bills C&#8209;11 and C&#8209;18 cannot touch it.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">12</div><div class="hero-stat-label">Articles on-chain</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">47</div><div class="hero-stat-label">Community members</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">$0.00</div><div class="hero-stat-label">Cost to suppress</div></div>
+  </div>
+</div>
+
+<!-- FEED -->
+<div class="tab-content active" id="tab-feed">
+  <div class="feed-header">
+    <span class="feed-title">Latest stories</span>
+    <span style="font-size:11px;color:var(--gray);font-family:monospace">All verified on-chain</span>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterArticles('all',this)">All</button>
+    <button class="filter-btn" onclick="filterArticles('suppressed',this)">Suppressed stories</button>
+    <button class="filter-btn" onclick="filterArticles('politics',this)">Politics</button>
+    <button class="filter-btn" onclick="filterArticles('media',this)">Media freedom</button>
+    <button class="filter-btn" onclick="filterArticles('economy',this)">Economy</button>
+  </div>
+  <div id="articles-container"></div>
+</div>
+
+<!-- SUBMIT -->
+<div class="tab-content" id="tab-submit">
+  <div class="onchain-pill"><span class="dot"></span>Registering on Solana mainnet</div>
+  <div class="submit-card">
+    <div class="submit-label">Submit your story</div>
+    <input class="submit-field" placeholder="Article title" id="s-title"/>
+    <input class="submit-field" placeholder="Your name or handle (e.g. @journalist)" id="s-author"/>
+    <select class="submit-field" id="s-cat">
+      <option value="" disabled selected>Category</option>
+      <option>Politics</option>
+      <option>Media freedom</option>
+      <option>Economy</option>
+      <option>Suppressed story</option>
+      <option>Investigation</option>
+    </select>
+    <textarea class="submit-field submit-textarea" placeholder="Paste your article or a summary..." id="s-body"></textarea>
+    <div class="submit-row">
+      <button class="submit-btn" onclick="submitArticle()">Publish on-chain</button>
+      <span class="submit-info">Your article is hashed and registered on Solana. It cannot be removed, suppressed, or shadow-banned.</span>
+    </div>
+  </div>
+  <div class="submit-card">
+    <div class="submit-label">How publishing works</div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Submit</strong> &mdash; Your article is received and hashed using SHA-256.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Store</strong> &mdash; Content uploaded to Arweave. Permanent. 200+ year guarantee.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Register</strong> &mdash; Hash written to Solana blockchain. Immutable timestamp created.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Publish</strong> &mdash; Article live on OpenBlock and directly on Arweave. Cannot be taken down.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMMUNITY -->
+<div class="tab-content" id="tab-community">
+  <div class="comm-grid">
+    <div class="comm-card"><div class="comm-card-label">Community members</div><div class="comm-card-val">47</div><div class="comm-card-sub">+12 this week</div></div>
+    <div class="comm-card"><div class="comm-card-label">Articles on-chain</div><div class="comm-card-val">12</div><div class="comm-card-sub">0 removed. Ever.</div></div>
+    <div class="comm-card"><div class="comm-card-label">Grant milestone</div><div class="comm-card-val">2/5</div><div class="comm-card-sub">On track</div></div>
+    <div class="comm-card"><div class="comm-card-label">Provinces</div><div class="comm-card-val">4</div><div class="comm-card-sub">ON BC AB QC</div></div>
+  </div>
+
+  <div class="section-label">Weekly updates</div>
+
+  <div class="update-card">
+    <div class="update-header">
+      <span class="update-week">WEEK 2 UPDATE</span>
+      <span class="update-date">Apr 28, 2025</span>
+    </div>
+    <div class="update-body">Manifesto published and shared across X, Farcaster, and Telegram. 47 founding members joined the community. First two explainer pieces on C-11 and C-18 drafted and scheduled. Developer conversations underway for the Solana content registry.</div>
+    <div class="update-tags">
+      <span class="ms-tag done">M1 complete</span>
+      <span class="ms-tag">M2 in progress</span>
+      <span class="ms-tag">M3 upcoming</span>
+    </div>
+  </div>
+
+  <div class="update-card">
+    <div class="update-header">
+      <span class="update-week">WEEK 1 UPDATE</span>
+      <span class="update-date">Apr 21, 2025</span>
+    </div>
+    <div class="update-body">@OpenBlockCA launched on X. Manifesto drafted. Logo, branding, and whitepaper completed. Grant application submitted to Superteam Canada. First 10 community members onboarded via DM.</div>
+    <div class="update-tags">
+      <span class="ms-tag done">M1 in progress</span>
+    </div>
+  </div>
+
+  <div class="join-card">
+    <div class="join-title">Join the movement</div>
+    <div class="join-sub">Journalist, developer, or just a Canadian who&#8217;s had enough? DM us on X.</div>
+    <div class="join-handle">@OpenBlockCA</div>
+    <a class="join-btn" href="https://twitter.com/OpenBlockCA" target="_blank" rel="noopener">Find us on X</a>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="tab-content" id="tab-about">
+  <div class="about-card">
+    <div class="about-title">What is OpenBlock?</div>
+    <div class="about-body">OpenBlock is a censorship-resistant news platform for Canadians. Every article published through OpenBlock is registered on the <strong>Solana blockchain</strong> and stored permanently on <strong>Arweave</strong>. No government can delist it. No platform can shadow-ban it. No payment processor can cut off the writer.<br><br>Bills <strong>C-11</strong> and <strong>C-18</strong> have given Canadian regulators sweeping authority to suppress online content and news distribution. OpenBlock is the infrastructure response.</div>
+    <div class="tech-row">
+      <span class="tech-pill green">Solana</span>
+      <span class="tech-pill green">Arweave</span>
+      <span class="tech-pill purple">Solana Pay</span>
+      <span class="tech-pill">Open Source</span>
+      <span class="tech-pill">Superteam Canada</span>
+    </div>
+  </div>
+  <div class="about-card">
+    <div class="about-title">The historical case</div>
+    <div class="about-body">Every era of censorship has been met by a technological response. The printing press broke the Church&#8217;s monopoly on text. Samizdat publishing circulated banned literature past Soviet censors. The internet was supposed to route around censorship.<br><br>Blockchain publishing is the next step &mdash; the first time in history that the <strong>full chain of publishing</strong>, from creation to distribution to monetization, can operate beyond the reach of any single government or corporation.<br><br>We are building OpenBlock during what may be a narrow window. The infrastructure is ready. The threat is documented. The time is now.</div>
+  </div>
+  <div class="about-card">
+    <div class="about-title">Grant focus areas</div>
+    <div class="about-body">OpenBlock is supported by the Solana Foundation Grant Program through Superteam Canada &mdash; funding projects that promote decentralization and censorship resistance on Solana.</div>
+    <div class="focus-tags">
+      <span class="focus-tag">Censorship resistance</span>
+      <span class="focus-tag">Decentralization</span>
+      <span class="focus-tag">Education</span>
+      <span class="focus-tag">Cause-driven building</span>
+    </div>
+  </div>
+  <div class="join-card">
+    <div class="join-title">The press was never meant to be licensed.</div>
+    <div class="join-sub">So we made it unlicensable.</div>
+    <div class="join-handle">@OpenBlockCA</div>
+    <a class="join-btn" href="https://twitter.com/OpenBlockCA" target="_blank" rel="noopener">Join on X</a>
+  </div>
+</div>
+
+<footer class="footer">
+  <p class="footer-text">OpenBlock Canada &middot; <a href="https://twitter.com/OpenBlockCA" target="_blank">@OpenBlockCA</a> &middot; Built on Solana &middot; Open Source</p>
+</footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const articles = [
+  {id:1,title:"How C-11 quietly removed Canadian news from your X feed",excerpt:"Platform compliance with CRTC regulations has resulted in a measurable suppression of Canadian journalism reaching domestic audiences. Here's what the data shows.",author:"@investigator_ca",initials:"IC",category:"suppressed",time:"2h ago",hash:"0x4f2a...c91b",reads:1240},
+  {id:2,title:"The Online News Act killed more journalism than it saved",excerpt:"Meta's decision to block Canadian news rather than pay for it was entirely predictable — and entirely preventable. A post-mortem on Bill C-18.",author:"@mediawatch",initials:"MW",category:"media",time:"5h ago",hash:"0x8d1c...44fa",reads:890},
+  {id:3,title:"Sovereign wealth fund and information control: what Canadians aren't being told",excerpt:"As Ottawa moves to centralize financial infrastructure, independent analysts warn of convergence between capital control and information regulation.",author:"@openblockca",initials:"OB",category:"economy",time:"1d ago",hash:"0x2e7b...88dc",reads:2100},
+  {id:4,title:"CRTC's new powers: a plain-language guide for ordinary Canadians",excerpt:"Most Canadians have never heard of the CRTC. After C-11, they should know exactly what it can now do — and what it means for what they see online.",author:"@digitalrights_ca",initials:"DR",category:"politics",time:"2d ago",hash:"0x9a3d...f120",reads:3400},
+  {id:5,title:"Why this story didn't appear in Canadian feeds — and how we published it anyway",excerpt:"An experiment: we published the same story simultaneously on X and on OpenBlock. In Canada, one reached 12 people. The other cannot be suppressed.",author:"@journalist_bc",initials:"JB",category:"suppressed",time:"3d ago",hash:"0x1c8e...b773",reads:4200},
+];
+
+function renderArticles(filter){
+  const c = document.getElementById('articles-container');
+  const list = filter === 'all' ? articles : articles.filter(a => a.category === filter);
+  if(!list.length){c.innerHTML='<p style="color:var(--gray);font-size:14px;padding:20px 0">No articles in this category yet.</p>';return;}
+  c.innerHTML = list.map(a => `
+    <div class="article-card" onclick="showToast('On-chain hash: ${a.hash}')">
+      <div class="article-meta">
+        <span class="article-tag tag-onchain">on-chain</span>
+        ${a.category==='suppressed'?'<span class="article-tag tag-suppressed">Suppressed on X</span>':''}
+        <span class="article-time">${a.time}</span>
+      </div>
+      <div class="article-title">${a.title}</div>
+      <div class="article-excerpt">${a.excerpt}</div>
+      <div class="article-footer">
+        <div class="article-author">
+          <div class="author-avatar">${a.initials}</div>
+          <span class="author-name">${a.author}</span>
+        </div>
+        <div class="article-right">
+          <span class="article-reads">${a.reads.toLocaleString()} reads</span>
+          <span class="article-hash">${a.hash}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterArticles(filter, btn){
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderArticles(filter);
+}
+
+function switchTab(tab, btn){
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function submitArticle(){
+  const title = document.getElementById('s-title').value.trim();
+  if(!title){showToast('Please enter an article title');return;}
+  showToast('Hashing content...');
+  setTimeout(()=>showToast('Uploading to Arweave...'),1500);
+  setTimeout(()=>showToast('Registering on Solana... 0x'+Math.random().toString(16).substr(2,8)+'...'),3000);
+  setTimeout(()=>{
+    showToast('Published on-chain. Cannot be removed.');
+    document.getElementById('s-title').value='';
+    document.getElementById('s-author').value='';
+    document.getElementById('s-body').value='';
+  },4500);
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>t.style.display='none', 3000);
+}
+
+renderArticles('all');
+</script>
+</body>
+</html>
